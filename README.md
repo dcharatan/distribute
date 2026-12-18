@@ -53,16 +53,25 @@ This package assumes that workers may be killed without notice and is designed a
 It is recommended to create a new PSQL database and user for each project you use this package with. To create them:
 
 ```bash
-sudo -u postgres createdb testing
 sudo -u postgres psql -c "CREATE USER testing WITH PASSWORD 'TUW2XXIV0kFRyWp3';"
+sudo -u postgres createdb -O testing testing
 sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE testing TO testing;"
 ALTER DATABASE testing SET idle_in_transaction_session_timeout = '30s';
 ```
 
-You will have to update `/etc/postgresql/14/main/pg_hba.conf` to allow access to this database from anywhere on the internet:
+You will have to update `/etc/postgresql/16/main/pg_hba.conf` to allow access to this database from anywhere on the internet:
 
 ```
 hostssl testing testing 0.0.0.0/0 scram-sha-256
+```
+
+Make sure you also have already updated `/etc/postgresql/16/main/postgresql.conf` to listen to all addresses (note: these are self-signed SSL certificates, so they don't actually enhance security...):
+
+```
+listen_addresses = '*'
+ssl = on
+ssl_cert_file = '/etc/ssl/certs/ssl-cert-snakeoil.pem'
+ssl_key_file = '/etc/ssl/private/ssl-cert-snakeoil.key'
 ```
 
 Finally, you will have to reload the psql service:
